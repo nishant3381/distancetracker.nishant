@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Road Distance Tracker</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --success-hover: #059669;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 2rem;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2.5rem;
+            font-size: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            resize: vertical;
+            box-sizing: border-box;
+            font-family: monospace;
+            font-size: 0.95rem;
+            background-color: #fcfcfd;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            flex: 1;
+            color: white;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #calculateBtn {
+            background-color: var(--primary);
+        }
+
+        #calculateBtn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #dlBtn {
+            background-color: var(--success);
+            display: none;
+        }
+
+        #dlBtn:hover {
+            background-color: var(--success-hover);
+        }
+
+        button:disabled {
+            background-color: #cbd5e1 !important;
+            cursor: not-allowed;
+            color: #64748b;
+        }
+
+        .results-section {
+            margin-top: 2.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.9rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bulk Road Distance Tracker</h1>
+    <div class="subtitle">Calculates true road driving routes (not straight lines) directly from your Excel columns</div>
+    
+    <div class="grid">
+        <div>
+            <label for="sourcePincodes">From Pincodes (Source)</label>
+            <textarea id="sourcePincodes" placeholder="Paste column here...&#10;560001&#10;400001"></textarea>
+        </div>
+        <div>
+            <label for="destPincodes">To Pincodes (Destination)</label>
+            <textarea id="destPincodes" placeholder="Paste column here...&#10;560049&#10;110001"></textarea>
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button id="calculateBtn" onclick="processCalculations()">Calculate Road Distance</button>
+        <button id="dlBtn" onclick="downloadExcel()">📥 Download Results in Excel</button>
+    </div>
+
+    <div class="results-section">
+        <h2>Calculated Routes</h2>
+        <table id="resTable">
+            <thead>
+                <tr>
+                    <th>Source Pincode</th>
+                    <th>Destination Pincode</th>
+                    <th>Road Distance (KM)</th>
+                    <th>Calculation Type</th>
+                </tr>
+            </thead>
+            <tbody id="resultsBody">
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #94a3b8; padding: 2rem;">No data tracked yet. Paste columns above to start.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
