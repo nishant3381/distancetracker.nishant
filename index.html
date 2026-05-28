@@ -6,46 +6,63 @@
     <title>Bulk Road Distance Tracker</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.3);
             --success: #10b981;
-            --success-hover: #059669;
-            --background: #f8fafc;
-            --surface: #ffffff;
-            --text: #0f172a;
-            --border: #e2e8f0;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --accent-cyan: #06b6d4;
+            --bg-gradient: linear-gradient(135deg, #3577fd 0%, #000000 50%, #3577fd 100%);
+            --glass-bg: rgba(0, 0, 0, 0);
+            --glass-border: rgb(255, 255, 255);
+            --text-bright: #f8fafc;
+            --text-muted: #ffffff;
         }
 
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--background);
-            color: var(--text);
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-bright);
             margin: 0;
-            padding: 2rem;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
         }
 
         .container {
             max-width: 950px;
-            margin: 0 auto;
-            background: var(--surface);
+            width: 100%;
+            margin: auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             padding: 2.5rem;
-            border-radius: 16px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(255, 255, 255, 0.5),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
         }
 
         h1 {
             margin-top: 0;
-            color: var(--primary);
-            font-size: 2rem;
+            background: linear-gradient(to right, #ffffff, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.25rem;
             text-align: center;
             font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
         }
 
         .subtitle {
             text-align: center;
-            color: #64748b;
+            color: var(--text-muted);
             margin-bottom: 2.5rem;
             font-size: 1rem;
+            opacity: 0.8;
         }
 
         .grid {
@@ -55,7 +72,7 @@
             margin-bottom: 2rem;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 640px) {
             .grid { grid-template-columns: 1fr; }
         }
 
@@ -64,93 +81,198 @@
             font-weight: 600;
             margin-bottom: 0.6rem;
             font-size: 0.95rem;
+            color: #93c5fd;
         }
 
         textarea {
             width: 100%;
             height: 180px;
-            padding: 0.8rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-bright);
             resize: vertical;
             box-sizing: border-box;
-            font-family: monospace;
+            font-family: 'Fira Code', monospace;
             font-size: 0.95rem;
-            background-color: #fcfcfd;
+            transition: all 0.3s ease;
         }
 
         textarea:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* Status & Tracker Panel */
+        .tracker-panel {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            display: none; /* Shown dynamically when active */
+        }
+
+        .tracker-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .progress-status {
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        .counter-badge-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .counter-badge {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85rem;
+        }
+
+        .counter-badge span {
+            font-weight: 700;
+        }
+
+        .success-text { color: #34d399; }
+        .error-text { color: #f87171; }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .progress-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
         }
 
         .btn-container {
             display: flex;
             gap: 1.2rem;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
         }
 
         button {
             flex: 1;
             color: white;
-            padding: 0.85rem;
+            padding: 0.95rem;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         #calculateBtn {
-            background-color: var(--primary);
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 4px 14px var(--primary-glow);
         }
 
-        #calculateBtn:hover {
-            background-color: var(--primary-hover);
+        #calculateBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
         }
 
         #dlBtn {
-            background-color: var(--success);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 14px var(--success-glow);
             display: none;
         }
 
         #dlBtn:hover {
-            background-color: var(--success-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
         }
 
         button:disabled {
-            background-color: #cbd5e1 !important;
+            background: #334155 !important;
+            border: 1px solid rgba(255, 255, 255, 0.05);
             cursor: not-allowed;
             color: #64748b;
+            transform: none !important;
+            box-shadow: none !important;
         }
 
-        .results-section {
-            margin-top: 2.5rem;
+        .results-section h2 {
+            font-size: 1.35rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.3);
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 1rem;
+            text-align: left;
         }
 
         th, td {
-            text-align: left;
-            padding: 0.9rem;
-            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
             font-size: 0.95rem;
         }
 
         th {
-            background-color: #f1f5f9;
+            background-color: rgba(30, 41, 59, 0.7);
             font-weight: 700;
-            color: #475569;
+            color: #93c5fd;
+            letter-spacing: 0.025em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
         }
 
         tr:hover td {
-            background-color: #f8fafc;
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        footer {
+            margin-top: auto;
+            padding-top: 3rem;
+            padding-bottom: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+            letter-spacing: 0.05em;
+        }
+
+        footer a {
+            color: #60a5fa;
+            text-decoration: none;
         }
     </style>
 </head>
@@ -158,7 +280,7 @@
 
 <div class="container">
     <h1>Bulk Pincode - Distance Tracker</h1>
-    <div class="subtitle">Calculates true road driving routes. ( Have a strong network for best accuracy ).</div>
+    <div class="subtitle">Calculates true road distances between Indian pincodes in bulk.</div>
     
     <div class="grid">
         <div>
@@ -171,6 +293,19 @@
         </div>
     </div>
 
+    <div class="tracker-panel" id="trackerPanel">
+        <div class="tracker-info">
+            <div class="progress-status" id="progressStatus">Processing: 0% Complete</div>
+            <div class="counter-badge-container">
+                <div class="counter-badge">Success: <span id="successCount" class="success-text">0</span></div>
+                <div class="counter-badge">Errors: <span id="errorCount" class="error-text">0</span></div>
+            </div>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+    </div>
+
     <div class="btn-container">
         <button id="calculateBtn" onclick="processCalculations()">Calculate Road Distance</button>
         <button id="dlBtn" onclick="downloadExcel()">📥 Download Results in Excel</button>
@@ -178,24 +313,104 @@
 
     <div class="results-section">
         <h2>Calculated Routes</h2>
-        <table id="resTable">
-            <thead>
-                <tr>
-                    <th>Source Pincode</th>
-                    <th>Destination Pincode</th>
-                    <th>Road Distance (KM)</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody id="resultsBody">
-                <tr>
-                    <td colspan="4" style="text-align: center; color: #94a3b8; padding: 2rem;">No data tracked yet. Paste columns above to start.</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table id="resTable">
+                <thead>
+                    <tr>
+                        <th>Source Pincode</th>
+                        <th>Destination Pincode</th>
+                        <th>Road Distance (KM)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); opacity: 0.6; padding: 2.5rem;">No data tracked yet. Paste columns above to start.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
+<footer>
+    Designed & Developed by <a href="#">Nishant</a> | &copy; 2026 Pincode - Distance Tracker in Bulk
+</footer>
+
 <script src="app.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const resultsBody = document.getElementById('resultsBody');
+        const trackerPanel = document.getElementById('trackerPanel');
+        const progressBarFill = document.getElementById('progressBarFill');
+        const progressStatus = document.getElementById('progressStatus');
+        const successCountEl = document.getElementById('successCount');
+        const errorCountEl = document.getElementById('errorCount');
+        const calculateBtn = document.getElementById('calculateBtn');
+
+        let totalExpected = 0;
+
+        // Listen for user clicks on the calculation engine
+        calculateBtn.addEventListener('click', () => {
+            const sources = document.getElementById('sourcePincodes').value.split(/[\r\n]+/).map(p => p.trim()).filter(Boolean).length;
+            const dests = document.getElementById('destPincodes').value.split(/[\r\n]+/).map(p => p.trim()).filter(Boolean).length;
+            
+            totalExpected = Math.max(sources, dests);
+            
+            if (totalExpected > 0) {
+                trackerPanel.style.display = 'block';
+                progressBarFill.style.width = '0%';
+                progressStatus.innerText = "Processing: 0% Complete";
+                successCountEl.innerText = '0';
+                errorCountEl.innerText = '0';
+            }
+        });
+
+        // Smart Observer maps table updates straight into the progress bar metrics
+        const observer = new MutationObserver(() => {
+            const rows = resultsBody.querySelectorAll('tr');
+            
+            // Exit if placeholder row is active
+            if (rows.length === 1 && rows[0].innerText.includes("No data tracked")) {
+                trackerPanel.style.display = 'none';
+                return;
+            }
+
+            let completed = 0;
+            let successes = 0;
+            let errors = 0;
+
+            rows.forEach(row => {
+                const text = row.innerText;
+                if (text.includes("KM")) {
+                    successes++;
+                    completed++;
+                } else if (text.includes("Error") || text.includes("Not Found") || text.includes("Invalid")) {
+                    errors++;
+                    completed++;
+                } else if (text.includes("Tracing route") || text.includes("Pending")) {
+                    completed++; // Partial completion tracking
+                }
+            });
+
+            if (totalExpected > 0) {
+                const percent = Math.min(Math.round((completed / totalExpected) * 100), 100);
+                progressBarFill.style.width = `${percent}%`;
+                
+                if (percent >= 100 && !calculateBtn.disabled) {
+                    progressStatus.innerText = "Processing Completed Successfully!";
+                } else {
+                    progressStatus.innerText = `Processing: ${percent}% Complete`;
+                }
+            }
+
+            successCountEl.innerText = successes;
+            errorCountEl.innerText = errors;
+        });
+
+        observer.observe(resultsBody, { childList: true, subtree: true });
+    });
+</script>
 </body>
 </html>
